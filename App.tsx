@@ -91,7 +91,7 @@ const App: React.FC = () => {
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: [UserRole.ADMIN, UserRole.TEACHER] },
-    { id: 'academic', label: 'Acadêmico', icon: GraduationCap, roles: [UserRole.ADMIN, UserRole.TEACHER] },
+    { id: 'academic', label: 'Diario e Notas', icon: GraduationCap, roles: [UserRole.ADMIN, UserRole.TEACHER] },
     { id: 'pedagogical', label: 'Pedagógico', icon: MessageSquare, roles: [UserRole.ADMIN, UserRole.TEACHER] },
     { id: 'teachers', label: 'Professores', icon: UsersRound, roles: [UserRole.ADMIN] },
     { id: 'access', label: 'Portaria', icon: DoorOpen, roles: [UserRole.ADMIN, UserRole.SECURITY] },

@@ -5,7 +5,11 @@ import {
   TrendingUp, 
   AlertCircle, 
   Calendar,
-  Users
+  Users,
+  Bell,
+  CheckCircle2,
+  Loader2,
+  Send
 } from 'lucide-react';
 import { 
   AreaChart, 
@@ -26,6 +30,23 @@ const analyticsData = [
 ];
 
 const Reports: React.FC = () => {
+  const [notifiedStudents, setNotifiedStudents] = React.useState<string[]>([]);
+  const [sendingId, setSendingId] = React.useState<string | null>(null);
+
+  const handleNotify = (studentId: string) => {
+    setSendingId(studentId);
+    // Simulate API call to send push notification
+    setTimeout(() => {
+      setNotifiedStudents(prev => [...prev, studentId]);
+      setSendingId(null);
+    }, 1200);
+  };
+
+  const lowFrequencyStudents = [
+    { id: '1', name: 'João Victor Pedroso', class: '3º Ano A', absences: '14 dias', status: 'Crítico', color: 'rose' },
+    { id: '2', name: 'Mariana Costa', class: '1º Ano C', absences: '8 dias', status: 'Atenção', color: 'amber' },
+  ];
+
   return (
     <div className="space-y-8">
       <div className="flex justify-between items-center">
@@ -74,8 +95,19 @@ const Reports: React.FC = () => {
 
           {/* Table of Low Frequency */}
           <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-             <div className="p-6 border-b border-slate-100">
+             <div className="p-6 border-b border-slate-100 flex justify-between items-center">
                <h3 className="font-bold text-slate-800">Alerta de Evasão (Frequência &lt; 75%)</h3>
+               <button 
+                onClick={() => {
+                  lowFrequencyStudents.forEach(s => {
+                    if (!notifiedStudents.includes(s.id)) handleNotify(s.id);
+                  });
+                }}
+                className="flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-600 rounded-xl text-xs font-bold hover:bg-amber-100 transition-all border border-amber-100"
+               >
+                 <Send className="w-4 h-4" />
+                 <span>Notificar Todos</span>
+               </button>
              </div>
              <div className="p-0">
                <table className="w-full text-left">
@@ -85,27 +117,43 @@ const Reports: React.FC = () => {
                      <th className="px-6 py-4">Turma</th>
                      <th className="px-6 py-4">Faltas</th>
                      <th className="px-6 py-4">Status</th>
+                     <th className="px-6 py-4 text-right">Ação</th>
                    </tr>
                  </thead>
                  <tbody className="divide-y divide-slate-100">
-                    <tr className="hover:bg-rose-50/30">
-                      <td className="px-6 py-4 font-semibold text-slate-700">João Victor Pedroso</td>
-                      <td className="px-6 py-4 text-sm text-slate-500">3º Ano A</td>
-                      <td className="px-6 py-4 text-sm font-bold text-rose-500">14 dias</td>
-                      <td className="px-6 py-4">
-                        <span className="flex items-center gap-1 text-[10px] font-bold text-rose-600 uppercase">
-                          <AlertCircle className="w-3 h-3" /> Crítico
-                        </span>
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-rose-50/30">
-                      <td className="px-6 py-4 font-semibold text-slate-700">Mariana Costa</td>
-                      <td className="px-6 py-4 text-sm text-slate-500">1º Ano C</td>
-                      <td className="px-6 py-4 text-sm font-bold text-amber-500">8 dias</td>
-                      <td className="px-6 py-4">
-                        <span className="text-[10px] font-bold text-amber-600 uppercase">Atenção</span>
-                      </td>
-                    </tr>
+                    {lowFrequencyStudents.map(student => (
+                      <tr key={student.id} className="hover:bg-slate-50/50 transition-colors">
+                        <td className="px-6 py-4 font-semibold text-slate-700">{student.name}</td>
+                        <td className="px-6 py-4 text-sm text-slate-500">{student.class}</td>
+                        <td className="px-6 py-4 text-sm font-bold text-rose-500">{student.absences}</td>
+                        <td className="px-6 py-4">
+                          <span className={`flex items-center gap-1 text-[10px] font-bold text-${student.color}-600 uppercase`}>
+                            {student.status === 'Crítico' && <AlertCircle className="w-3 h-3" />}
+                            {student.status}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <button 
+                            onClick={() => handleNotify(student.id)}
+                            disabled={notifiedStudents.includes(student.id) || sendingId === student.id}
+                            className={`flex items-center gap-2 ml-auto px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all ${
+                              notifiedStudents.includes(student.id) 
+                                ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' 
+                                : 'bg-indigo-50 text-indigo-600 border border-indigo-100 hover:bg-indigo-100'
+                            }`}
+                          >
+                            {sendingId === student.id ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : notifiedStudents.includes(student.id) ? (
+                              <CheckCircle2 className="w-3 h-3" />
+                            ) : (
+                              <Bell className="w-3 h-3" />
+                            )}
+                            <span>{notifiedStudents.includes(student.id) ? 'Notificado' : 'Notificar'}</span>
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
                  </tbody>
                </table>
              </div>
